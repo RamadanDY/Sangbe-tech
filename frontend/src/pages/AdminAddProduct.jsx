@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AdminLayout, { fieldClass } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { slugify, useStore } from '../context/StoreContext.jsx'
 import { api } from '../lib/api.js'
 import { formatGhs } from '../data/products.js'
@@ -228,7 +229,7 @@ export default function AdminAddProduct() {
     if (!productsLoaded) {
       return (
         <AdminLayout title="Edit product">
-          <p className="font-body text-body-md text-on-surface-variant">Loading product…</p>
+          <Spinner label="Loading product" />
         </AdminLayout>
       )
     }

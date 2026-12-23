@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import AdminLayout, { fieldClass } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { formatGhs } from '../data/products.js'
 import { api } from '../lib/api.js'
@@ -274,7 +275,7 @@ export default function AdminFinance() {
       <div className="rounded-lg bg-surface p-gutter-lg flex flex-col gap-gutter-md">
         <h2 className="font-title text-title-lg text-on-surface">Recent sales</h2>
         {!loaded ? (
-          <p className="font-body text-body-md text-on-surface-variant py-6">Loading sales…</p>
+          <Spinner label="Loading sales" />
         ) : sales.length === 0 ? (
           <p className="font-body text-body-md text-on-surface-variant py-6">No walk-in sales recorded yet.</p>
         ) : (

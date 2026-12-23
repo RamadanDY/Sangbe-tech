@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import AdminLayout, { fieldClass, orderStatuses } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext.jsx'
 import { formatGhs } from '../data/products.js'
@@ -53,7 +54,7 @@ export default function AdminOrders() {
 
         {notice && <p role="alert" className="font-body text-body-sm text-error">{notice}</p>}
         {!loaded ? (
-          <p className="font-body text-body-md text-on-surface-variant py-6">Loading orders…</p>
+          <Spinner label="Loading orders" />
         ) : orders.length === 0 ? (
           <p className="font-body text-body-md text-on-surface-variant py-6">
             No orders yet. When a customer places an order at checkout, it appears here.

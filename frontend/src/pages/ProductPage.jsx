@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { formatGhs, store } from '../data/products.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
@@ -33,7 +34,7 @@ export default function ProductPage() {
     return (
       <div className="min-h-screen bg-surface text-on-surface font-body flex flex-col">
         <SiteHeader />
-        <p className="max-w-7xl mx-auto px-6 py-section-sm font-body text-body-md text-on-surface-variant">Loading product…</p>
+        <div className="max-w-7xl mx-auto px-6 py-section-sm"><Spinner label="Loading product" /></div>
       </div>
     )
   }

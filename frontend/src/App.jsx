@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Spinner from './components/Spinner.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ShopCatalogue from './pages/ShopCatalogue.jsx'
 import ProductPage from './pages/ProductPage.jsx'
@@ -30,7 +31,7 @@ const AdminSalesReport = lazy(() => import('./pages/AdminSalesReport.jsx'))
 const AdminUsers = lazy(() => import('./pages/AdminUsers.jsx'))
 const AdminDeliveryZones = lazy(() => import('./pages/AdminDeliveryZones.jsx'))
 
-const AdminFallback = <div className="p-8 text-center font-body text-body-md text-on-surface-variant">Loading…</div>
+const AdminFallback = <Spinner label="Loading" />
 
 function App() {
   return (

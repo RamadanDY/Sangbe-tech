@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import AdminLayout, { fieldClass } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { api } from '../lib/api.js'
 
 const dateFormat = new Intl.DateTimeFormat('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -84,7 +85,7 @@ export default function AdminUsers() {
       <section className="rounded-lg bg-surface p-gutter-lg flex flex-col gap-gutter-md">
         <h2 className="font-title text-title-lg text-on-surface">Current admins</h2>
         {!loaded ? (
-          <p className="font-body text-body-md text-on-surface-variant">Loading…</p>
+          <Spinner />
         ) : (
           <ul className="flex flex-col">
             {users.map((u) => (

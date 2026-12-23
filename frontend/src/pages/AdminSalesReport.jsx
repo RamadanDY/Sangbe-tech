@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AdminLayout, { fieldClass } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { formatGhs } from '../data/products.js'
 import { api } from '../lib/api.js'
 
@@ -99,7 +100,7 @@ export default function AdminSalesReport() {
       </div>
 
       {loading && !report ? (
-        <p className="font-body text-body-md text-on-surface-variant py-6">Loading sales…</p>
+        <Spinner label="Loading sales" />
       ) : report && (
         <>
           <section aria-label="Totals" className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">

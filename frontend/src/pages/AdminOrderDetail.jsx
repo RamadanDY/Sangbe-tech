@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AdminLayout, { fieldClass, orderStatuses } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { formatGhs } from '../data/products.js'
 
@@ -29,7 +30,7 @@ export default function AdminOrderDetail() {
       {notice && <p role="alert" className="font-body text-body-sm text-error">{notice}</p>}
 
       {!loaded ? (
-        <p className="font-body text-body-md text-on-surface-variant py-6">Loading order…</p>
+        <Spinner label="Loading order" />
       ) : !order ? (
         <div className="rounded-lg bg-surface p-gutter-lg flex flex-col gap-gutter-sm">
           <p className="font-title text-title-md text-on-surface">Order {id} was not found.</p>

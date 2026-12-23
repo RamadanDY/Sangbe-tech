@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminLayout, { fieldClass } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { formatGhs } from '../data/products.js'
 
@@ -73,7 +74,7 @@ export default function AdminProducts() {
         {notice && <p role="alert" className="font-body text-body-sm text-error">{notice}</p>}
         {loadError && <p role="alert" className="font-body text-body-sm text-error">{loadError}</p>}
         {!productsLoaded ? (
-          <p className="font-body text-body-md text-on-surface-variant py-6">Loading products…</p>
+          <Spinner label="Loading products" />
         ) : visible.length === 0 ? (
           <p className="font-body text-body-md text-on-surface-variant py-6">No products match these filters.</p>
         ) : (

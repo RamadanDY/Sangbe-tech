@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader.jsx'
+import Spinner from '../components/Spinner.jsx'
 import RequireCustomer from '../components/RequireCustomer.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { api } from '../lib/api.js'
@@ -45,7 +46,7 @@ function AccountContent() {
           <section className="rounded-lg bg-surface p-gutter-xl flex flex-col gap-gutter-md">
             <h2 className="font-title text-title-lg text-on-surface">Your orders</h2>
             {error && <p role="alert" className="font-body text-body-md text-error">{error}</p>}
-            {!orders && !error && <p className="font-body text-body-md text-on-surface-variant">Loading your orders…</p>}
+            {!orders && !error && <Spinner label="Loading your orders" />}
             {orders && orders.length === 0 && (
               <p className="font-body text-body-md text-on-surface-variant">
                 No orders yet. <Link to="/shop" className="text-accent underline underline-offset-4">Browse the shop</Link>.

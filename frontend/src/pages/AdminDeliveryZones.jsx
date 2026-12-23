@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import AdminLayout, { fieldClass } from '../components/AdminLayout.jsx'
+import Spinner from '../components/Spinner.jsx'
 import { api } from '../lib/api.js'
 import { formatGhs } from '../data/products.js'
 
@@ -88,7 +89,7 @@ export default function AdminDeliveryZones() {
         <h2 className="font-title text-title-lg text-on-surface">Areas and fees</h2>
         <p className="font-body text-body-sm text-on-surface-variant">Change a fee and leave the box. Clear a fee to show "fee on WhatsApp" for that area.</p>
         {!loaded ? (
-          <p className="font-body text-body-md text-on-surface-variant">Loading…</p>
+          <Spinner />
         ) : (
           <ul className="flex flex-col">
             {zones.map((z) => (
