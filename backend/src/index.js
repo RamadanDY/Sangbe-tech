@@ -1,6 +1,9 @@
 import express from "express";
 import helmet from "helmet";
 import { randomBytes } from "node:crypto";
+import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { checkDatabase, databaseProblem, pool, withTransaction } from "./db.js";
 import { sendVerificationEmail, sendPasswordResetEmail } from "./mailer.js";
 import { migrate } from "./migrate.js";
@@ -19,6 +22,8 @@ import {
   USERNAME_PATTERN,
   verifyPassword,
 } from "./auth.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -977,6 +982,16 @@ app.delete("/api/admin/delivery-zones/:name", requireAdmin, async (req, res) => 
   res.status(204).end();
 });
 
+// ---------- serve the frontend build ----------
+
+const publicDir = join(__dirname, "..", "public");
+if (existsSync(publicDir)) {
+  app.use(express.static(publicDir));
+  app.get(/^\/(?!api\/).*/, (_req, res) => {
+    res.sendFile(join(publicDir, "index.html"));
+  });
+}
+
 // ---------- errors ----------
 
 app.use((err, _req, res, _next) => {
@@ -991,27 +1006,30 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "Something went wrong on our side. Please try again." });
 });
 
-// Clean up expired sessions and verification tokens every hour.
-setInterval(async () => {
+export { app };
+
+// When running standalone (not in a serverless environment like Vercel).
+if (!process.env.VERCEL) {
+  setInterval(async () => {
+    try {
+      await pool.query("DELETE FROM admin_sessions WHERE expires_at < now()");
+      await pool.query("DELETE FROM customer_sessions WHERE expires_at < now()");
+      await pool.query("DELETE FROM email_verifications WHERE expires_at < now()");
+      await pool.query("DELETE FROM password_resets WHERE expires_at < now()");
+    } catch (err) {
+      console.error("Session cleanup failed:", err.message);
+    }
+  }, 60 * 60 * 1000).unref();
+
   try {
-    await pool.query("DELETE FROM admin_sessions WHERE expires_at < now()");
-    await pool.query("DELETE FROM customer_sessions WHERE expires_at < now()");
-    await pool.query("DELETE FROM email_verifications WHERE expires_at < now()");
-    await pool.query("DELETE FROM password_resets WHERE expires_at < now()");
+    await migrate();
+    console.log("Database schema is up to date.");
   } catch (err) {
-    console.error("Session cleanup failed:", err.message);
+    console.error(`Could not update the database schema: ${databaseProblem(err) ?? err.message}`);
   }
-}, 60 * 60 * 1000).unref();
 
-// Bring the database up to date before taking requests.
-try {
-  await migrate();
-  console.log("Database schema is up to date.");
-} catch (err) {
-  console.error(`Could not update the database schema: ${databaseProblem(err) ?? err.message}`);
+  app.listen(port, () => {
+    console.log(`Sangbe Tech API running on http://localhost:${port}`);
+    checkDatabase();
+  });
 }
-
-app.listen(port, () => {
-  console.log(`Sangbe Tech API running on http://localhost:${port}`);
-  checkDatabase();
-});
