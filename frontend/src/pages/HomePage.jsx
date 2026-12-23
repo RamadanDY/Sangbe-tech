@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader.jsx'
-import { formatGhs } from '../data/products.js'
+import { formatGhs, store } from '../data/products.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { useRef } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
@@ -269,7 +269,7 @@ export default function HomePage() {
           </nav>
           <div className="flex flex-col gap-gutter-md">
             <span className="font-title text-title-md">Talk to us</span>
-            <a href="#whatsapp" className="inline-flex w-fit items-center gap-gutter-sm px-4 py-2.5 rounded bg-surface text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <a href={store.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-gutter-sm px-4 py-2.5 rounded bg-surface text-on-surface hover:bg-surface-container transition-colors duration-state-change">
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
               <span className="font-label text-label-lg">Chat on WhatsApp</span>
             </a>
