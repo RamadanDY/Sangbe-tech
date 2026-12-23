@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Fadama / Lapaz",
+    "fee": 15,
+    "sortOrder": 1
+  },
+  {
+    "name": "Achimota",
+    "fee": 20,
+    "sortOrder": 2
+  },
+  {
+    "name": "Kaneshie",
+    "fee": 25,
+    "sortOrder": 3
+  },
+  {
+    "name": "Dansoman",
+    "fee": 30,
+    "sortOrder": 4
+  },
+  {
+    "name": "Amasaman",
+    "fee": 30,
+    "sortOrder": 5
+  },
+  {
+    "name": "Taifa",
+    "fee": 30,
+    "sortOrder": 6
+  },
+  {
+    "name": "Dome",
+    "fee": 30,
+    "sortOrder": 7
+  },
+  {
+    "name": "Weija",
+    "fee": 40,
+    "sortOrder": 8
+  },
+  {
+    "name": "Osu",
+    "fee": 40,
+    "sortOrder": 9
+  },
+  {
+    "name": "Madina",
+    "fee": 45,
+    "sortOrder": 10
+  },
+  {
+    "name": "East Legon",
+    "fee": 45,
+    "sortOrder": 11
+  },
+  {
+    "name": "Adenta",
+    "fee": 50,
+    "sortOrder": 12
+  },
+  {
+    "name": "Spintex",
+    "fee": 50,
+    "sortOrder": 13
+  },
+  {
+    "name": "Teshie",
+    "fee": 50,
+    "sortOrder": 14
+  },
+  {
+    "name": "Nungua",
+    "fee": 55,
+    "sortOrder": 15
+  },
+  {
+    "name": "Kasoa",
+    "fee": 55,
+    "sortOrder": 16
+  },
+  {
+    "name": "Tema",
+    "fee": 60,
+    "sortOrder": 17
+  },
+  {
+    "name": "Ashaiman",
+    "fee": 60,
+    "sortOrder": 18
+  },
+  {
+    "name": "Dodowa",
+    "fee": 65,
+    "sortOrder": 19
+  },
+  {
+    "name": "Prampram",
+    "fee": 75,
+    "sortOrder": 20
+  }
+]
