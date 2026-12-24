@@ -141,7 +141,7 @@ export default function HomePage() {
                       <span className="font-headline text-headline-sm text-on-surface group-hover:text-primary transition-colors duration-state-change">{c.name}</span>
                       <span className="font-body text-body-md text-on-surface-variant">{c.note}</span>
                     </div>
-                    <img src={c.image} alt="" className="hidden sm:block w-36 h-24 rounded object-cover bg-surface" />
+                    <img src={c.image} alt="" className="w-28 h-20 sm:w-36 sm:h-24 rounded object-contain bg-white p-1" />
                   </Link>
                 </motion.li>
               ))}
