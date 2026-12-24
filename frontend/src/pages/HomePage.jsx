@@ -8,9 +8,9 @@ import { ease } from '../lib/motion.js'
 import { useCart } from '../context/CartContext.jsx'
 
 const categories = [
-  { name: 'Gaming', note: 'Consoles and controllers.' },
-  { name: 'Accessories', note: 'Cases, chargers, cables and peripherals.' },
-  { name: 'Audio', note: 'Headphones and speakers for home, office and travel.' },
+  { name: 'Gaming', note: 'Consoles and controllers.', image: '/images/ps4-slim.png' },
+  { name: 'Accessories', note: 'Cases, chargers, cables and peripherals.', image: '/images/category-accessories.jpg' },
+  { name: 'Audio', note: 'Headphones and speakers for home, office and travel.', image: '/images/category-audio.jpg' },
 ]
 
 const reasons = [
@@ -141,7 +141,7 @@ export default function HomePage() {
                       <span className="font-headline text-headline-sm text-on-surface group-hover:text-primary transition-colors duration-state-change">{c.name}</span>
                       <span className="font-body text-body-md text-on-surface-variant">{c.note}</span>
                     </div>
-                    <img src="/images/placeholder.svg" alt="" className="hidden sm:block w-36 h-24 rounded object-cover bg-surface" />
+                    <img src={c.image} alt="" className="hidden sm:block w-36 h-24 rounded object-cover bg-surface" />
                   </Link>
                 </motion.li>
               ))}

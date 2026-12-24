@@ -11,6 +11,18 @@
     <meta property="og:image" content="/images/ps4-slim.png" />
     <meta name="theme-color" content="#2c0c6c" />
     <title>Sangbe Tech — Your Trusted Technology Store in Ghana</title>
+    <style>
+      body { opacity: 0; transition: opacity 0.25s ease-in; }
+      body.fonts-ready { opacity: 1; }
+    </style>
+    <script>
+      document.fonts.ready.then(function () {
+        document.body.classList.add('fonts-ready');
+      });
+      setTimeout(function () {
+        document.body.classList.add('fonts-ready');
+      }, 1500);
+    </script>
   </head>
   <body>
     <div id="root"></div>
