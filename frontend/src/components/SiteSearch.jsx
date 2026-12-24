@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { formatGhs } from '../data/products.js'
@@ -13,6 +13,7 @@ const MAX_SUGGESTIONS = 5
 export default function SiteSearch() {
   const navigate = useNavigate()
   const { products } = useStore()
+  const containerRef = useRef(null)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -62,7 +63,16 @@ export default function SiteSearch() {
   }
 
   return (
-    <div className="relative flex-1 min-w-0 max-w-3xl" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) close() }}>
+    <div
+      ref={containerRef}
+      className="relative flex-1 min-w-0 max-w-3xl"
+      onBlur={() => {
+        // Wait for a tap/click on a suggestion to register before closing.
+        setTimeout(() => {
+          if (!containerRef.current?.contains(document.activeElement)) close()
+        }, 200)
+      }}
+    >
       <form
         role="search"
         onSubmit={handleSubmit}
