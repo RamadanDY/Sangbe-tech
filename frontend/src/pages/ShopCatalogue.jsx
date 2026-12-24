@@ -188,7 +188,7 @@ export default function ShopCatalogue() {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-lg">
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-gutter-sm sm:gap-gutter-lg">
                   {visible.map((p, i) => (
                     <motion.article
                       key={p.slug}

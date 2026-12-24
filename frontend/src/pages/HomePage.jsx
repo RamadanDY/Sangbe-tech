@@ -164,7 +164,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-gutter-sm sm:gap-gutter-lg">
               {[...products].reverse().slice(0, 6).map((p, i) => (
                 <motion.article
                   key={p.slug}
@@ -179,15 +179,15 @@ export default function HomePage() {
                     <Link to={`/product/${p.slug}`} className="block w-full h-full">
                       <img src={p.image} alt={p.shortName} className="w-full h-full object-contain object-center" />
                     </Link>
-                    <motion.button type="button" onClick={() => add(p.slug, 1)} aria-label={`Add ${p.shortName} to cart`} whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.9 }} className="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface text-primary shadow-md hover:bg-primary hover:text-on-primary inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent">
-                      <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                    <motion.button type="button" onClick={() => add(p.slug, 1)} aria-label={`Add ${p.shortName} to cart`} whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.9 }} className="absolute top-2 right-2 sm:top-3 sm:right-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface text-primary shadow-md hover:bg-primary hover:text-on-primary inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-accent">
+                      <span className="material-symbols-outlined text-[18px] sm:text-[24px]" aria-hidden="true">add</span>
                     </motion.button>
                   </div>
-                  <div className="p-gutter-md flex flex-col gap-gutter-sm flex-1 justify-between">
-                    <h3 className="font-title text-title-md text-on-surface">
+                  <div className="p-2.5 sm:p-gutter-md flex flex-col gap-1 sm:gap-gutter-sm flex-1 justify-between">
+                    <h3 className="font-title text-body-sm sm:text-title-md text-on-surface line-clamp-2">
                       <Link to={`/product/${p.slug}`} className="hover:text-accent">{p.name}</Link>
                     </h3>
-                    <p className="font-mono text-title-md text-on-surface tabular-nums">{formatGhs(p.price)}</p>
+                    <p className="font-mono text-body-md sm:text-title-md text-on-surface tabular-nums">{formatGhs(p.price)}</p>
                   </div>
                 </motion.article>
               ))}
