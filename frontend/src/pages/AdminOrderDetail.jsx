@@ -56,7 +56,11 @@ export default function AdminOrderDetail() {
                 </div>
                 <div>
                   <dt className="font-label text-label-md text-on-surface-variant">Payment</dt>
-                  <dd className="text-on-surface">{order.customer.payment === 'cash' ? 'Cash' : 'Mobile money'}</dd>
+                  <dd className="text-on-surface">
+                    {order.customer.payment === 'cash' ? 'Cash' : order.customer.payment === 'paystack' ? 'Paystack' : 'Mobile money'}
+                    {order.paymentStatus === 'paid' && <span className="ml-2 inline-block px-2 py-0.5 rounded bg-success text-on-success font-label text-label-sm">Paid</span>}
+                    {order.paymentStatus === 'unpaid' && order.customer.payment !== 'cash' && <span className="ml-2 inline-block px-2 py-0.5 rounded bg-outline-variant text-on-surface-variant font-label text-label-sm">Unpaid</span>}
+                  </dd>
                 </div>
                 {delivery && (
                   <>

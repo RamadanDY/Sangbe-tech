@@ -109,6 +109,10 @@ CREATE TABLE IF NOT EXISTS delivery_zones (
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_zone TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_fee INTEGER;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT DEFAULT 'unpaid';
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_check;
+ALTER TABLE orders ADD CONSTRAINT orders_payment_check CHECK (payment IN ('mobile-money', 'cash', 'paystack'));
 
 -- The area called "Lapaz" in the first list is "Fadama / Lapaz" in the fee list.
 UPDATE delivery_zones SET name = 'Fadama / Lapaz' WHERE name = 'Lapaz' AND NOT EXISTS (SELECT 1 FROM delivery_zones WHERE name = 'Fadama / Lapaz');

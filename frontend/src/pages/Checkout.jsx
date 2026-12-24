@@ -13,9 +13,31 @@ const fieldClass =
   'rounded border border-outline-variant bg-surface px-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline-text focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none'
 
 const paymentOptions = [
-  ['mobile-money', 'Mobile money', 'We send payment details on WhatsApp after you order.'],
+  ['paystack', 'Pay now (Paystack)', 'Mobile money or card. Secure checkout.'],
   ['cash', 'Cash on pickup or delivery', 'Pay when you collect or receive the order.'],
 ]
+
+const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY ?? ''
+
+function openPaystack({ email, amountPesewa, metadata }) {
+  return new Promise((resolve, reject) => {
+    if (!window.PaystackPop || !PAYSTACK_PUBLIC_KEY) {
+      reject(new Error('Online payment is not available right now. Please pick cash.'))
+      return
+    }
+    const popup = new window.PaystackPop()
+    popup.newTransaction({
+      key: PAYSTACK_PUBLIC_KEY,
+      email,
+      amount: amountPesewa,
+      currency: 'GHS',
+      metadata,
+      onSuccess: (txn) => resolve(txn.reference),
+      onCancel: () => reject(new Error('Payment was cancelled. You have not been charged.')),
+      onError: (err) => reject(new Error(err?.message || 'Payment failed. Please try again.')),
+    })
+  })
+}
 
 export default function Checkout() {
   const { lines, subtotal, clear } = useCart()
@@ -36,7 +58,7 @@ export default function Checkout() {
       fulfilment: saved.fulfilment ?? 'pickup',
       address: saved.address ?? '',
       zone: saved.zone ?? '',
-      payment: 'mobile-money',
+      payment: 'paystack',
     }
   })
   const [errors, setErrors] = useState({})
@@ -62,17 +84,28 @@ export default function Checkout() {
     setSubmitting(true)
     setServerError('')
     try {
-      const order = await placeOrder({
-        customer: {
-          name: form.name.trim(),
-          phone: form.phone.trim(),
-          fulfilment: form.fulfilment,
-          address: form.fulfilment === 'delivery' ? form.address.trim() : '',
-          zone: form.fulfilment === 'delivery' ? form.zone : '',
-          payment: form.payment,
-        },
-        lines,
-      })
+      const area = form.fulfilment === 'delivery' ? zones.find((z) => z.name === form.zone) : null
+      const total = subtotal + (area?.fee ?? 0)
+      const customerDetails = {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        fulfilment: form.fulfilment,
+        address: form.fulfilment === 'delivery' ? form.address.trim() : '',
+        zone: form.fulfilment === 'delivery' ? form.zone : '',
+        payment: form.payment,
+      }
+
+      let paystackReference
+      if (form.payment === 'paystack') {
+        if (!customer?.email) throw new Error('Please sign in to pay online.')
+        paystackReference = await openPaystack({
+          email: customer.email,
+          amountPesewa: total * 100,
+          metadata: { customer_name: customerDetails.name, phone: customerDetails.phone },
+        })
+      }
+
+      const order = await placeOrder({ customer: customerDetails, lines, paystackReference })
       saveCustomer({ name: form.name.trim(), phone: form.phone.trim(), fulfilment: form.fulfilment, address: form.address.trim(), zone: form.zone })
       clear()
       setPlaced(order)
@@ -97,7 +130,10 @@ export default function Checkout() {
       <section className="max-w-2xl rounded-lg bg-surface p-gutter-xl flex flex-col gap-gutter-md" role="status">
         <h1 className="font-headline text-headline-md text-on-surface">Thank you, {placed.customer.name.split(' ')[0]}.</h1>
         <p className="font-body text-body-md text-on-surface-variant">
-          Your order <span className="font-mono text-on-surface">{placed.id}</span> is in. We will confirm it on WhatsApp at {placed.customer.phone} before you pay or collect.
+          Your order <span className="font-mono text-on-surface">{placed.id}</span> is in.
+          {placed.paymentStatus === 'paid'
+            ? ' Payment received — we will confirm the delivery details on WhatsApp.'
+            : ` We will confirm it on WhatsApp at ${placed.customer.phone} before you pay or collect.`}
         </p>
         <p className="font-body text-body-md text-on-surface-variant">
           {placed.customer.fulfilment === 'pickup'
@@ -230,7 +266,9 @@ export default function Checkout() {
           })()}
           {serverError && <p role="alert" className="font-body text-body-sm text-error">{serverError}</p>}
           <button type="submit" disabled={submitting} className="w-full py-3.5 px-6 rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 font-label text-label-lg transition-colors duration-state-change">
-            {submitting ? 'Placing order…' : 'Place order'}
+            {submitting
+              ? (form.payment === 'paystack' ? 'Opening payment…' : 'Placing order…')
+              : (form.payment === 'paystack' ? `Pay ${formatGhs(subtotal + ((form.fulfilment === 'delivery' ? zones.find((z) => z.name === form.zone)?.fee : 0) ?? 0))}` : 'Place order')}
           </button>
         </aside>
       </form>

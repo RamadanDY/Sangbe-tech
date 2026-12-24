@@ -31,7 +31,27 @@ const port = Number(process.env.PORT) || 3000;
 const CATEGORIES = ["gaming", "accessories", "audio"];
 const ORDER_STATUSES = ["Pending", "Confirmed", "Ready", "Completed", "Cancelled"];
 const FULFILMENT = ["pickup", "delivery"];
-const PAYMENT = ["mobile-money", "cash"];
+const PAYMENT = ["mobile-money", "cash", "paystack"];
+
+const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY || "";
+
+// Verify a Paystack transaction by its reference. Returns the amount in pesewa and status.
+async function verifyPaystack(reference) {
+  if (!PAYSTACK_SECRET_KEY) throw new HttpError(503, "Paystack is not configured yet.");
+  const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` },
+  });
+  if (!res.ok) throw new HttpError(502, "Could not verify payment. Please try again.");
+  const json = await res.json();
+  if (!json.status || !json.data) throw new HttpError(400, "Payment could not be verified.");
+  return {
+    status: json.data.status,
+    amount: json.data.amount,
+    currency: json.data.currency,
+    reference: json.data.reference,
+    email: json.data.customer?.email,
+  };
+}
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -86,6 +106,8 @@ function toOrder(row, lines) {
       zone: row.delivery_zone,
     },
     deliveryFee: row.delivery_fee,
+    paymentStatus: row.payment_status,
+    paymentReference: row.payment_reference,
     lines,
     total: row.total,
   };
@@ -197,6 +219,18 @@ app.post("/api/orders", requireCustomer, async (req, res) => {
 
   const signedIn = req.customer;
 
+  // For Paystack, verify the transaction reference before taking stock.
+  let paystack = null;
+  if (customer.payment === "paystack") {
+    const reference = cleanText(body.paystackReference, 120);
+    if (!reference) fail(400, "Payment reference is missing.");
+    paystack = await verifyPaystack(reference);
+    if (paystack.status !== "success") fail(400, "This payment did not go through. Please try again.");
+    // Make sure this reference has not been used for another order.
+    const { rows: used } = await pool.query("SELECT id FROM orders WHERE payment_reference = $1", [reference]);
+    if (used.length) fail(409, "This payment has already been used.");
+  }
+
   const order = await withTransaction(async (client) => {
     const slugs = [...wanted.keys()];
     // Lock the product rows so two checkouts can't both take the last item.
@@ -219,11 +253,20 @@ app.post("/api/orders", requireCustomer, async (req, res) => {
     const fee = zone?.fee ?? null;
     total += fee ?? 0;
 
+    // For Paystack, check the amount paid matches the cart total (both in pesewa).
+    if (paystack) {
+      const totalPesewa = total * 100;
+      if (paystack.currency !== "GHS") fail(400, "The payment currency does not match (expected GHS).");
+      if (paystack.amount < totalPesewa) fail(400, `Payment is short. Expected GH₵ ${total}.`);
+    }
+
     const id = orderId();
+    const paymentStatus = paystack ? "paid" : "unpaid";
+    const paymentReference = paystack?.reference ?? null;
     const { rows: [row] } = await client.query(
-      `INSERT INTO orders (id, customer_name, customer_phone, fulfilment, address, payment, total, customer_id, delivery_zone, delivery_fee)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
-      [id, customer.name, customer.phone, customer.fulfilment, customer.address, customer.payment, total, signedIn?.id ?? null, zone?.name ?? null, fee],
+      `INSERT INTO orders (id, customer_name, customer_phone, fulfilment, address, payment, total, customer_id, delivery_zone, delivery_fee, payment_status, payment_reference)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+      [id, customer.name, customer.phone, customer.fulfilment, customer.address, customer.payment, total, signedIn?.id ?? null, zone?.name ?? null, fee, paymentStatus, paymentReference],
     );
     for (const l of lines) {
       await client.query(

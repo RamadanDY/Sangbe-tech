@@ -66,11 +66,15 @@ export function StoreProvider({ children }) {
     }
 
     // Sends only slugs and quantities. The server sets the prices and checks stock.
-    const placeOrder = async ({ customer, lines }) => {
+    const placeOrder = async ({ customer, lines, paystackReference }) => {
       const data = await api('/orders', {
         method: 'POST',
         customer: true,
-        body: { customer, lines: lines.map((l) => ({ slug: l.slug, qty: l.qty })) },
+        body: {
+          customer,
+          lines: lines.map((l) => ({ slug: l.slug, qty: l.qty })),
+          paystackReference,
+        },
       })
       refreshProducts()
       return data.order
