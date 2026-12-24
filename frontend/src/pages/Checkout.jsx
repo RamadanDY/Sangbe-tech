@@ -13,7 +13,7 @@ const fieldClass =
   'rounded border border-outline-variant bg-surface px-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline-text focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none'
 
 const paymentOptions = [
-  ['paystack', 'Pay now (Paystack)', 'Mobile money or card. Secure checkout.'],
+  ['paystack', 'Mobile money', 'MTN, Vodafone or AirtelTigo. Secure Paystack checkout.'],
   ['cash', 'Cash on pickup or delivery', 'Pay when you collect or receive the order.'],
 ]
 
@@ -31,6 +31,7 @@ function openPaystack({ email, amountPesewa, metadata }) {
       email,
       amount: amountPesewa,
       currency: 'GHS',
+      channels: ['mobile_money'],
       metadata,
       onSuccess: (txn) => resolve(txn.reference),
       onCancel: () => reject(new Error('Payment was cancelled. You have not been charged.')),
@@ -267,8 +268,8 @@ export default function Checkout() {
           {serverError && <p role="alert" className="font-body text-body-sm text-error">{serverError}</p>}
           <button type="submit" disabled={submitting} className="w-full py-3.5 px-6 rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 font-label text-label-lg transition-colors duration-state-change">
             {submitting
-              ? (form.payment === 'paystack' ? 'Opening payment…' : 'Placing order…')
-              : (form.payment === 'paystack' ? `Pay ${formatGhs(subtotal + ((form.fulfilment === 'delivery' ? zones.find((z) => z.name === form.zone)?.fee : 0) ?? 0))}` : 'Place order')}
+              ? (form.payment === 'paystack' ? 'Opening mobile money…' : 'Placing order…')
+              : (form.payment === 'paystack' ? `Pay ${formatGhs(subtotal + ((form.fulfilment === 'delivery' ? zones.find((z) => z.name === form.zone)?.fee : 0) ?? 0))} with mobile money` : 'Place order')}
           </button>
         </aside>
       </form>
